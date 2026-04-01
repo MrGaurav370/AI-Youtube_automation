@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "youtube-automation"
+version = "0.1.0"
+description = "AI-powered YouTube content automation — research, script, voiceover, render."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Gaurav Gaur" }]
+
+dependencies = [
+    "google-generativeai>=0.8",
+    "google-api-python-client>=2.130",
+    "google-auth-oauthlib>=1.2",
+    "edge-tts>=6.1",
+    "pydub>=0.25",
+    "pyttsx3>=2.90",
+    "mutagen>=1.47",
+    "fastapi>=0.111",
+    "uvicorn>=0.30",
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "pyyaml>=6.0",
+    "rich>=13.7",
+    "click>=8.1",
+    "beautifulsoup4>=4.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2", "ruff>=0.4", "black>=24.4"]
+
+[project.scripts]
+ytauto = "main:cli"
+
+[tool.pyright]
+pythonVersion = "3.10"
+versionedPlatform = "All"
+extraPaths = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"

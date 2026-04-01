@@ -1,0 +1,3 @@
+Welcome to this YouTube automation test.
+If this voiceover completes successfully, the pipeline is working as expected.
+Don't forget to subscribe for more content!

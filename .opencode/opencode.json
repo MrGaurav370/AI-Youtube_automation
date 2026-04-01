@@ -1,0 +1,10 @@
+{
+  "permission": {
+    "read": {
+      "D:/tests/youtube-automation/.opencode/get-shit-done/*": "allow"
+    },
+    "external_directory": {
+      "D:/tests/youtube-automation/.opencode/get-shit-done/*": "allow"
+    }
+  }
+}

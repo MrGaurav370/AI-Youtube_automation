@@ -1,0 +1,47 @@
+# ═══ YouTube Automation ═══
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+
+# Environment
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node / Remotion
+remotion/node_modules/
+remotion/.next/
+remotion/out/
+
+# Renders & Large Assets
+final_renders/*.mp4
+final_renders/*.webm
+final_renders/*.avi
+raw_materials/*.mp4
+raw_materials/*.avi
+raw_materials/*.mov
+
+# Temp
+tmp/
+.tmp/

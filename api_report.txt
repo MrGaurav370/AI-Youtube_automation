@@ -1,0 +1,18 @@
+--- API HEALTH CHECK ---
+[Gemini] Status: 200 | Response: {
+  "models": [
+    {
+      "name": "models/gemini-2.5-flash",
+      "version": "001",
+      "displayName": "Gemini 2.5 Flash",
+      "description": "Stable version of Gemini 2.5 Flash, our mid-size m
+[YouTube] Status: 200 | Response: {
+  "kind": "youtube#videoListResponse",
+  "etag": "uNYQQ9GodLuDqVfrV4QDMHmbFv8",
+  "items": [
+    {
+      "kind": "youtube#video",
+      "etag": "6Lks-Kjsd8fPqPWXkCQkdk-TGKk",
+      "id": "b4iVv91Z6l
+[ElevenLabs] Status: 401 | Response: {"detail":{"status":"missing_permissions","message":"The API key you used is missing the permission user_read to execute this operation."}}
+[Local Render API] Status: 200 | Response: {"status":"started","message":"Video rendering background task initiated."}

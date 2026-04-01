@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Automation — Command Center</title>
+  <meta name="description" content="AI-powered YouTube content automation dashboard — research, script, voiceover, and render videos at scale." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- ═══ Animated background particles ═══ -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- ═══ Sidebar Navigation ═══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="url(#brandGrad)" />
+          <path d="M12 10L22 16L12 22V10Z" fill="white" />
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="32" y2="32">
+              <stop stop-color="#FF0844" />
+              <stop offset="1" stop-color="#FFB199" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">YT Auto</span>
+        <span class="brand-tag">Command Center</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="dashboard" id="nav-dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-section="research" id="nav-research">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21L16.65 16.65"/></svg>
+        <span>Research</span>
+      </a>
+      <a href="#" class="nav-item" data-section="scriptwriting" id="nav-scriptwriting">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Scriptwriting</span>
+      </a>
+      <a href="#" class="nav-item" data-section="voiceover" id="nav-voiceover">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span>Voiceover</span>
+      </a>
+      <a href="#" class="nav-item" data-section="video" id="nav-video">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <span>Video Editor</span>
+      </a>
+      <a href="#" class="nav-item" data-section="pipeline" id="nav-pipeline">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Pipeline</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer" style="flex-direction: column; align-items: stretch; gap: 1rem; padding: 1.5rem 1.5rem;">
+      
+      <!-- API Limits Widget -->
+      <div class="api-limits-widget" id="apiLimitsWidget">
+        <!-- Gemini Component -->
+        <div class="limit-module" style="margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; font-weight: 500;">
+            <span style="color: #e4e4e7;">Gemini API</span>
+            <span id="geminiStatus" style="color: #10B981; font-size: 0.75rem;">Healthy</span>
+          </div>
+          <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+            <div id="geminiBar" style="height: 100%; width: 12%; background: #10B981; transition: width 0.4s ease, background 0.4s ease;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-top: 4px; color: #a1a1aa;">
+            <span id="geminiUsageText">1.2K / 10K req</span>
+            <span>Monthly</span>
+          </div>
+        </div>
+
+        <!-- TTS Component -->
+        <div class="limit-module">
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; font-weight: 500;">
+            <span style="color: #e4e4e7;">TTS Engine</span>
+            <span id="ttsStatus" style="color: #10B981; font-size: 0.75rem;">Healthy</span>
+          </div>
+          <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+            <div id="ttsBar" style="height: 100%; width: 45%; background: #10B981; transition: width 0.4s ease, background 0.4s ease;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-top: 4px; color: #a1a1aa;">
+            <span id="ttsUsageText">45K / 100K chars</span>
+            <span>Monthly</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-indicator" style="justify-content: center; background: rgba(255,255,255,0.03); padding: 0.75rem; border-radius: 8px;">
+        <span class="status-dot pulse"></span>
+        <span class="status-text" style="font-weight: 500; font-size: 0.85rem;">System Online</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ Main Content ═══ -->
+  <main class="main-content" id="mainContent">
+    <!-- ── Header ── -->
+    <header class="top-bar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="top-bar-left">
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <p class="page-subtitle" id="pageSubtitle">Overview of your YouTube automation pipeline</p>
+      </div>
+      <div class="top-bar-right">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21L16.65 16.65"/></svg>
+          <input type="text" placeholder="Search projects..." id="searchInput" />
+        </div>
+        <button class="icon-btn" id="notificationBtn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notification-badge">3</span>
+        </button>
+        <div class="avatar" id="userAvatar">
+          <span>GG</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ══════════ SECTION: Dashboard ══════════ -->
+    <section class="content-section active" id="section-dashboard">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card" data-animate="fade-up" style="--delay: 0.1s">
+          <div class="kpi-icon" style="--accent: #FF0844">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-value" data-counter="47">0</span>
+            <span class="kpi-label">Videos Created</span>
+          </div>
+          <div class="kpi-trend up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+            <span>+12%</span>
+          </div>
+        </div>
+        <div class="kpi-card" data-animate="fade-up" style="--delay: 0.2s">
+          <div class="kpi-icon" style="--accent: #7C3AED">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-value" data-counter="128">0</span>
+            <span class="kpi-label">Scripts Written</span>
+          </div>
+          <div class="kpi-trend up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+            <span>+8%</span>
+          </div>
+        </div>
+        <div class="kpi-card" data-animate="fade-up" style="--delay: 0.3s">
+          <div class="kpi-icon" style="--accent: #06B6D4">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-value" data-counter="89">0</span>
+            <span class="kpi-label">Voiceovers</span>
+          </div>
+          <div class="kpi-trend up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+            <span>+23%</span>
+          </div>
+        </div>
+        <div class="kpi-card" data-animate="fade-up" style="--delay: 0.4s">
+          <div class="kpi-icon" style="--accent: #F59E0B">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21L16.65 16.65"/></svg>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-value" data-counter="2340">0</span>
+            <span class="kpi-label">Keywords Tracked</span>
+          </div>
+          <div class="kpi-trend down">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg>
+            <span>-3%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pipeline Status + Recent Activity -->
+      <div class="dashboard-grid">
+        <!-- Pipeline Status -->
+        <div class="card pipeline-status-card" data-animate="fade-up" style="--delay: 0.5s">
+          <div class="card-header">
+            <h2>Pipeline Status</h2>
+            <span class="badge badge-success">Active</span>
+          </div>
+          <div class="pipeline-steps" id="dynamicPipelineSteps">
+            <!-- Dynamically populated by app.js -->
+            <div style="padding: 1rem; color: #a1a1aa; font-size: 0.9rem;">No pipelines currently running. Ready to start!</div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Feed -->
+        <div class="card activity-card" data-animate="fade-up" style="--delay: 0.6s">
+          <div class="card-header">
+            <h2>Recent Activity</h2>
+            <button class="text-btn">View All</button>
+          </div>
+          <ul class="activity-list">
+            <li class="activity-item">
+              <div class="activity-icon" style="--accent: #10B981">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="activity-body">
+                <p><strong>Video render completed</strong> — "10 AI Tools You Must Try"</p>
+                <span class="activity-time">5 minutes ago</span>
+              </div>
+            </li>
+            <li class="activity-item">
+              <div class="activity-icon" style="--accent: #7C3AED">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </div>
+              <div class="activity-body">
+                <p><strong>Script generated</strong> — "Why GPT-5 Changes Everything"</p>
+                <span class="activity-time">18 minutes ago</span>
+              </div>
+            </li>
+            <li class="activity-item">
+              <div class="activity-icon" style="--accent: #06B6D4">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg>
+              </div>
+              <div class="activity-body">
+                <p><strong>Voiceover ready</strong> — "Beginner's Guide to Remotion"</p>
+                <span class="activity-time">32 minutes ago</span>
+              </div>
+            </li>
+            <li class="activity-item">
+              <div class="activity-icon" style="--accent: #F59E0B">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21L16.65 16.65"/></svg>
+              </div>
+              <div class="activity-body">
+                <p><strong>New trending topics discovered</strong> — 4 high-potential niches</p>
+                <span class="activity-time">1 hour ago</span>
+              </div>
+            </li>
+            <li class="activity-item">
+              <div class="activity-icon" style="--accent: #FF0844">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              </div>
+              <div class="activity-body">
+                <p> batch render queued — 5 videos scheduled</p>
+                <span class="activity-time">2 hours ago</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Recent Outputs (History) -->
+      <div class="card glass-card" style="margin-top: 24px;" data-animate="fade-up" style="--delay: 0.8s">
+        <div class="card-header">
+          <h2>🎬 Recent Outputs</h2>
+          <button class="btn btn-ghost btn-sm" id="refreshHistoryBtn">Refresh</button>
+        </div>
+        <div id="historyList" class="history-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+          <!-- Dynamically populated -->
+          <div class="history-item empty" style="grid-column: 1/-1; padding: 2rem; text-align: center; color: var(--text-muted);">
+            No rendered videos found. Start a render to see history!
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions" data-animate="fade-up" style="--delay: 0.7s">
+        <h2>Quick Actions</h2>
+        <div class="actions-grid">
+          <button class="action-card" id="action-new-project" data-section="research">
+            <div class="action-icon" style="--accent: #FF0844">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+            <span class="action-label">New Project</span>
+            <span class="action-desc">Start a fresh pipeline run</span>
+          </button>
+          <button class="action-card" id="action-trending" data-section="research">
+            <div class="action-icon" style="--accent: #F59E0B">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <span class="action-label">Find Trends</span>
+            <span class="action-desc">Discover hot topics now</span>
+          </button>
+          <button class="action-card" id="action-generate-script" data-section="scriptwriting">
+            <div class="action-icon" style="--accent: #7C3AED">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <span class="action-label">Generate Script</span>
+            <span class="action-desc">AI-powered scriptwriting</span>
+          </button>
+          <button class="action-card" id="action-batch-render" data-section="video">
+            <div class="action-icon" style="--accent: #10B981">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>
+            </div>
+            <span class="action-label">Batch Render</span>
+            <span class="action-desc">Render multiple videos</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ SECTION: Research ══════════ -->
+    <section class="content-section" id="section-research">
+      <div class="section-header" data-animate="fade-up">
+        <h2>Content Research</h2>
+        <p>Discover trending topics, analyze keywords, and study competitors.</p>
+      </div>
+
+      <div class="research-grid">
+        <!-- Trending Topics -->
+        <div class="card" data-animate="fade-up" style="--delay:0.1s">
+          <div class="card-header">
+            <h3>🔥 Trending Topics</h3>
+            <button class="icon-btn refresh-btn" id="refreshTrending" aria-label="Refresh">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+          <ul class="topic-list" id="trendingTopics">
+            <li class="topic-item">
+              <span class="topic-rank">#1</span>
+              <div class="topic-info">
+                <span class="topic-name">AI Agents 2026</span>
+                <div class="topic-meta">
+                  <span class="topic-score high">Score: 94</span>
+                  <span class="topic-volume">520K searches</span>
+                </div>
+              </div>
+            </li>
+            <li class="topic-item">
+              <span class="topic-rank">#2</span>
+              <div class="topic-info">
+                <span class="topic-name">Remotion Video Framework</span>
+                <div class="topic-meta">
+                  <span class="topic-score high">Score: 88</span>
+                  <span class="topic-volume">310K searches</span>
+                </div>
+              </div>
+            </li>
+            <li class="topic-item">
+              <span class="topic-rank">#3</span>
+              <div class="topic-info">
+                <span class="topic-name">No-Code Automation</span>
+                <div class="topic-meta">
+                  <span class="topic-score medium">Score: 76</span>
+                  <span class="topic-volume">245K searches</span>
+                </div>
+              </div>
+            </li>
+            <li class="topic-item">
+              <span class="topic-rank">#4</span>
+              <div class="topic-info">
+                <span class="topic-name">Python for Creators</span>
+                <div class="topic-meta">
+                  <span class="topic-score medium">Score: 72</span>
+                  <span class="topic-volume">198K searches</span>
+                </div>
+              </div>
+            </li>
+            <li class="topic-item">
+              <span class="topic-rank">#5</span>
+              <div class="topic-info">
+                <span class="topic-name">Voice Cloning Ethics</span>
+                <div class="topic-meta">
+                  <span class="topic-score low">Score: 61</span>
+                  <span class="topic-volume">142K searches</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Keyword Analyzer -->
+        <div class="card" data-animate="fade-up" style="--delay:0.2s">
+          <div class="card-header">
+            <h3>🔑 Keyword Analyzer</h3>
+          </div>
+          <div class="keyword-input-group">
+            <input type="text" placeholder="Enter a keyword to analyze..." id="keywordInput" class="input-field" />
+            <button class="btn btn-primary" id="analyzeKeywordBtn">Analyze</button>
+          </div>
+          <div class="keyword-results" id="keywordResults">
+            <div class="keyword-metric">
+              <span class="metric-label">Search Volume</span>
+              <div class="metric-bar-container"><div class="metric-bar" style="--width: 78%; --color: #7C3AED"></div></div>
+              <span class="metric-value">78K/mo</span>
+            </div>
+            <div class="keyword-metric">
+              <span class="metric-label">Competition</span>
+              <div class="metric-bar-container"><div class="metric-bar" style="--width: 42%; --color: #10B981"></div></div>
+              <span class="metric-value">Low</span>
+            </div>
+            <div class="keyword-metric">
+              <span class="metric-label">CPC Value</span>
+              <div class="metric-bar-container"><div class="metric-bar" style="--width: 65%; --color: #F59E0B"></div></div>
+              <span class="metric-value">$2.40</span>
+            </div>
+            <div class="keyword-metric">
+              <span class="metric-label">Opportunity</span>
+              <div class="metric-bar-container"><div class="metric-bar" style="--width: 91%; --color: #FF0844"></div></div>
+              <span class="metric-value">Excellent</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Competitor Analysis -->
+        <div class="card competitor-card" data-animate="fade-up" style="--delay:0.3s">
+          <div class="card-header">
+            <h3>📊 Competitor Analysis</h3>
+          </div>
+          <table class="data-table" id="competitorTable">
+            <thead>
+              <tr>
+                <th>Channel</th>
+                <th>Avg. Views</th>
+                <th>Upload Freq</th>
+                <th>Engagement</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>TechVision AI</td><td>245K</td><td>3/week</td><td class="engagement high">8.4%</td></tr>
+              <tr><td>Automate Pro</td><td>189K</td><td>2/week</td><td class="engagement high">7.1%</td></tr>
+              <tr><td>Creative Coder</td><td>134K</td><td>1/week</td><td class="engagement medium">5.8%</td></tr>
+              <tr><td>AI Explained</td><td>98K</td><td>2/week</td><td class="engagement medium">4.2%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ SECTION: Scriptwriting ══════════ -->
+    <section class="content-section" id="section-scriptwriting">
+      <div class="section-header" data-animate="fade-up">
+        <h2>Scriptwriting Studio</h2>
+        <p>AI-powered script generation with SEO optimization.</p>
+      </div>
+
+      <div class="script-studio">
+        <div class="card script-config-card" data-animate="fade-up" style="--delay:0.1s">
+          <div class="card-header"><h3>⚙️ Configuration</h3></div>
+          <form id="scriptForm" class="config-form">
+            <div class="form-group">
+              <label for="scriptTopic">Topic</label>
+              <input type="text" id="scriptTopic" class="input-field" placeholder="e.g. 10 AI Tools for Productivity" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="scriptTone">Tone</label>
+                <select id="scriptTone" class="input-field">
+                  <option value="professional">Professional</option>
+                  <option value="casual" selected>Casual & Engaging</option>
+                  <option value="educational">Educational</option>
+                  <option value="entertaining">Entertaining</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="scriptLength">Target Length</label>
+                <select id="scriptLength" class="input-field">
+                  <option value="short">Short (3-5 min)</option>
+                  <option value="medium" selected>Medium (8-12 min)</option>
+                  <option value="long">Long (15-20 min)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="scriptStyle">Video Style</label>
+              <div class="radio-group">
+                <label class="radio-card"><input type="radio" name="style" value="listicle" checked /><span class="radio-label">📋 Listicle</span></label>
+                <label class="radio-card"><input type="radio" name="style" value="tutorial" /><span class="radio-label">📖 Tutorial</span></label>
+                <label class="radio-card"><input type="radio" name="style" value="story" /><span class="radio-label">🎭 Story</span></label>
+                <label class="radio-card"><input type="radio" name="style" value="review" /><span class="radio-label">⭐ Review</span></label>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-full" id="generateScriptBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
+              Generate Script
+            </button>
+          </form>
+        </div>
+
+        <div class="card script-output-card" data-animate="fade-up" style="--delay:0.2s">
+          <div class="card-header">
+            <h3>📝 Script Output</h3>
+            <div class="card-actions">
+              <button class="icon-btn" id="copyScript" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+              <button class="icon-btn" id="downloadScript" aria-label="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+            </div>
+          </div>
+          <div class="script-editor" id="scriptEditor">
+            <div class="script-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="64" height="64"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              <p>Configure your settings and click <strong>"Generate Script"</strong> to create an AI-powered YouTube script.</p>
+            </div>
+          </div>
+          <div class="script-meta" id="scriptMeta" style="display: none;">
+            <span class="meta-chip">🕐 Est. 10 min read</span>
+            <span class="meta-chip">📊 SEO Score: 92/100</span>
+            <span class="meta-chip">🎯 Hook Strength: Strong</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ SECTION: Voiceover ══════════ -->
+    <section class="content-section" id="section-voiceover">
+      <div class="section-header" data-animate="fade-up">
+        <h2>Voiceover Studio</h2>
+        <p>Generate natural-sounding voiceovers with AI text-to-speech.</p>
+      </div>
+
+      <div class="voiceover-studio">
+        <div class="card" data-animate="fade-up" style="--delay:0.1s">
+          <div class="card-header"><h3>🎙️ Voice Configuration</h3></div>
+          <div class="voice-selector">
+            <div class="voice-option selected" data-voice="adam">
+              <div class="voice-avatar">🎤</div>
+              <span class="voice-name">Adam</span>
+              <span class="voice-desc">Deep & Professional</span>
+            </div>
+            <div class="voice-option" data-voice="sarah">
+              <div class="voice-avatar">🎙️</div>
+              <span class="voice-name">Sarah</span>
+              <span class="voice-desc">Warm & Friendly</span>
+            </div>
+            <div class="voice-option" data-voice="alex">
+              <div class="voice-avatar">🗣️</div>
+              <span class="voice-name">Alex</span>
+              <span class="voice-desc">Energetic & Casual</span>
+            </div>
+            <div class="voice-option" data-voice="emma">
+              <div class="voice-avatar">🎶</div>
+              <span class="voice-name">Emma</span>
+              <span class="voice-desc">Clear & Educational</span>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:1rem">
+            <label for="voiceText">Script Text</label>
+            <textarea id="voiceText" class="input-field textarea" rows="6" placeholder="Paste your script here or load from the Scriptwriting module..."></textarea>
+          </div>
+          <div class="form-row" style="margin-top:1rem">
+            <div class="form-group">
+              <label>Speed</label>
+              <input type="range" min="0.5" max="2" step="0.1" value="1" class="range-slider" id="voiceSpeed" />
+              <span class="range-value" id="speedValue">1.0x</span>
+            </div>
+            <div class="form-group">
+              <label>Stability</label>
+              <input type="range" min="0" max="1" step="0.05" value="0.5" class="range-slider" id="voiceStability" />
+              <span class="range-value" id="stabilityValue">0.50</span>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" id="generateVoiceover" style="margin-top:1rem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg>
+            Generate Voiceover
+          </button>
+        </div>
+
+        <div class="card" data-animate="fade-up" style="--delay:0.2s">
+          <div class="card-header"><h3>🎧 Audio Preview</h3></div>
+          <div class="audio-preview" id="audioPreview">
+            <div class="waveform-container" id="waveformContainer">
+              <div class="waveform" id="waveform"></div>
+            </div>
+            <div class="audio-controls">
+              <button class="play-btn" id="playAudioBtn" aria-label="Play">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </button>
+              <span class="audio-time" id="audioTime">0:00 / 0:00</span>
+              <div class="volume-control">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14"/><path d="M15.54 8.46a5 5 0 010 7.07"/></svg>
+                <input type="range" min="0" max="1" step="0.01" value="0.8" class="range-slider small" id="volumeSlider" />
+              </div>
+            </div>
+          </div>
+          <div class="audio-meta">
+            <span class="meta-chip">Format: WAV 48kHz</span>
+            <span class="meta-chip">Duration: —</span>
+            <span class="meta-chip">Size: —</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ SECTION: Video Editor ══════════ -->
+    <section class="content-section" id="section-video">
+      <div class="section-header" data-animate="fade-up">
+        <h2>Video Editor</h2>
+        <p>Compose and render videos using Remotion AI integration.</p>
+      </div>
+
+      <div class="video-editor-layout">
+        <div class="card" data-animate="fade-up" style="--delay:0.1s">
+          <div class="card-header">
+            <h3>🎬 Render Configuration</h3>
+          </div>
+          <div class="config-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="videoResolution">Resolution</label>
+                <select id="videoResolution" class="input-field">
+                  <option value="1080p" selected>1080p (1920×1080)</option>
+                  <option value="4k">4K (3840×2160)</option>
+                  <option value="720p">720p (1280×720)</option>
+                  <option value="shorts">Shorts (1080×1920)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="videoFps">Frame Rate</label>
+                <select id="videoFps" class="input-field">
+                  <option value="30" selected>30 fps</option>
+                  <option value="60">60 fps</option>
+                  <option value="24">24 fps (cinematic)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Scenes</label>
+              <div class="scene-list" id="sceneList">
+                <div class="scene-item">
+                  <span class="scene-num">01</span>
+                  <input type="text" class="input-field scene-input" value="Intro + Hook" />
+                  <span class="scene-duration">0:00 – 0:15</span>
+                </div>
+                <div class="scene-item">
+                  <span class="scene-num">02</span>
+                  <input type="text" class="input-field scene-input" value="Main Content" />
+                  <span class="scene-duration">0:15 – 8:00</span>
+                </div>
+                <div class="scene-item">
+                  <span class="scene-num">03</span>
+                  <input type="text" class="input-field scene-input" value="Call to Action" />
+                  <span class="scene-duration">8:00 – 8:30</span>
+                </div>
+                <div class="scene-item">
+                  <span class="scene-num">04</span>
+                  <input type="text" class="input-field scene-input" value="Outro + Subscribe" />
+                  <span class="scene-duration">8:30 – 9:00</span>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="addSceneBtn">+ Add Scene</button>
+            </div>
+
+            <button class="btn btn-primary btn-full" id="startRenderBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Start Render
+            </button>
+
+            <!-- Render Progress Bar -->
+            <div id="renderProgressBarContainer" style="display: none; margin-top: 25px; padding: 20px; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 32px rgba(0,0,0,0.4); backdrop-filter: blur(8px);">
+              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 12px; font-weight: 600; letter-spacing: 0.5px;">
+                <span id="renderStatusText" style="color: #ffffff; text-shadow: 0 0 10px rgba(255,255,255,0.3);">🚀 Rendering Engine Active</span>
+                <span id="renderProgressPercent" style="color: #FF0844; font-weight: 800; text-shadow: 0 0 15px rgba(255, 8, 68, 0.4);">0%</span>
+              </div>
+              <div style="height: 12px; background: rgba(255,255,255,0.05); border-radius: 6px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05);">
+                <div id="renderProgressBar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #FF0844, #FFB199); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 20px rgba(255, 8, 68, 0.6);"></div>
+              </div>
+              <div style="margin-top: 12px; font-size: 0.75rem; color: #a1a1aa; text-align: center; font-style: italic; opacity: 0.8;">
+                Synthesizing frames via Remotion GPU Acceleration
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Asset Manager -->
+        <div class="card" data-animate="fade-up" style="--delay:0.2s">
+          <div class="card-header">
+            <h3>📁 Asset Manager</h3>
+            <button class="btn btn-ghost btn-sm" id="uploadAssetBtn">Upload</button>
+          </div>
+          <div class="asset-grid" id="assetGrid">
+            <div class="asset-item">
+              <div class="asset-thumb video-thumb">🎬</div>
+              <span class="asset-name">intro_template.mp4</span>
+              <span class="asset-size">24 MB</span>
+            </div>
+            <div class="asset-item">
+              <div class="asset-thumb image-thumb">🖼️</div>
+              <span class="asset-name">thumbnail_bg.png</span>
+              <span class="asset-size">1.2 MB</span>
+            </div>
+            <div class="asset-item">
+              <div class="asset-thumb audio-thumb">🎵</div>
+              <span class="asset-name">bg_music.mp3</span>
+              <span class="asset-size">4.8 MB</span>
+            </div>
+            <div class="asset-item">
+              <div class="asset-thumb image-thumb">🖼️</div>
+              <span class="asset-name">logo_overlay.svg</span>
+              <span class="asset-size">12 KB</span>
+            </div>
+            <div class="asset-item upload-placeholder" id="dropZone">
+              <div class="asset-thumb">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </div>
+              <span class="asset-name">Drop files here</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Render Progress / Final Video -->
+        <div class="card render-progress-card" data-animate="fade-up" style="--delay:0.3s">
+          <div class="card-header">
+            <h3>⚡ Rendered Video Output</h3>
+          </div>
+          <div class="video-preview" style="width:100%; padding:1rem;">
+            <video src="../final_renders/Why_AI_is_Best_for_Today_s_Generation.mp4" width="100%" controls loop style="border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);"></video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ SECTION: Pipeline ══════════ -->
+    <section class="content-section" id="section-pipeline">
+      <div class="section-header" data-animate="fade-up">
+        <h2>Pipeline Manager</h2>
+        <p>Orchestrate and monitor end-to-end video production workflows.</p>
+      </div>
+
+      <div class="pipeline-manager">
+        <div class="card" data-animate="fade-up" style="--delay:0.1s">
+          <div class="card-header">
+            <h3>🔄 Active Pipelines</h3>
+            <button class="btn btn-primary btn-sm" id="newPipelineBtn">+ New Pipeline</button>
+          </div>
+          <div class="pipelines-list" id="pipelinesList">
+            <div class="pipeline-row">
+              <div class="pipeline-name">
+                <span class="pipeline-dot active"></span>
+                <strong>AI Tools Series — Ep. 12</strong>
+              </div>
+              <div class="pipeline-stages">
+                <span class="stage done" title="Research">R</span>
+                <span class="stage done" title="Script">S</span>
+                <span class="stage running" title="Voiceover">V</span>
+                <span class="stage pending" title="Video">E</span>
+              </div>
+              <span class="pipeline-time">Started 45m ago</span>
+              <button class="btn btn-ghost btn-sm">Details</button>
+            </div>
+            <div class="pipeline-row">
+              <div class="pipeline-name">
+                <span class="pipeline-dot active"></span>
+                <strong>GPT-5 Deep Dive</strong>
+              </div>
+              <div class="pipeline-stages">
+                <span class="stage done" title="Research">R</span>
+                <span class="stage running" title="Script">S</span>
+                <span class="stage pending" title="Voiceover">V</span>
+                <span class="stage pending" title="Video">E</span>
+              </div>
+              <span class="pipeline-time">Started 1h ago</span>
+              <button class="btn btn-ghost btn-sm">Details</button>
+            </div>
+            <div class="pipeline-row">
+              <div class="pipeline-name">
+                <span class="pipeline-dot completed"></span>
+                <strong>Remotion Beginner Guide</strong>
+              </div>
+              <div class="pipeline-stages">
+                <span class="stage done" title="Research">R</span>
+                <span class="stage done" title="Script">S</span>
+                <span class="stage done" title="Voiceover">V</span>
+                <span class="stage done" title="Video">E</span>
+              </div>
+              <span class="pipeline-time">Completed 2h ago</span>
+              <button class="btn btn-ghost btn-sm">View</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-animate="fade-up" style="--delay:0.2s">
+          <div class="card-header"><h3>📈 Pipeline Analytics</h3></div>
+          <div class="analytics-grid">
+            <div class="analytic-item">
+              <span class="analytic-value">12</span>
+              <span class="analytic-label">Pipelines This Week</span>
+            </div>
+            <div class="analytic-item">
+              <span class="analytic-value">94%</span>
+              <span class="analytic-label">Success Rate</span>
+            </div>
+            <div class="analytic-item">
+              <span class="analytic-value">18m</span>
+              <span class="analytic-label">Avg. Completion</span>
+            </div>
+            <div class="analytic-item">
+              <span class="analytic-value">47</span>
+              <span class="analytic-label">Videos Delivered</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══ Toast Notification Container ═══ -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

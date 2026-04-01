@@ -1,0 +1,44 @@
+# YOUTUBE AUTOMATION PIPELINE - FUTURE ROADMAP
+
+This document outlines the 5 major milestone features required to turn the current MVP automation script into a fully autonomous YouTube Cash Cow channel system.
+
+## 1. Wire the AI Voiceover directly into the Remotion Video
+**Goal:** Synchronize the compiled video with the generated Edge TTS speech.
+**Implementation Steps:**
+- Add an `audio_path` prop to the Remotion `Video.tsx` React template.
+- Use Remotion's `<Audio src={audio_path} />` component inside the Composition.
+- Calculate the duration of the audio dynamically so the Remotion Sequence lasts exactly as long as the speech.
+- Pass the absolute path of the generated `output/voiceovers/*.mp3` from `orchestrator.py` during the render command.
+
+## 2. Make the Dashboard UI Fully Functional
+**Goal:** Replace terminal commands with a web-based click-to-run control center.
+**Implementation Steps:**
+- Create an `app.py` utilizing the FastAPI framework.
+- Serve `dashboard/index.html` on `localhost:8000`.
+- Create API endpoints (e.g., `POST /api/generate`, `GET /api/trends`) that trigger our existing Python module functions.
+- Write a basic `fetch()` script in `dashboard/app.js` to link the HTML buttons ("Generate Script", "New Project") to the backend endpoints and display real loading states.
+
+## 3. Add Dynamic B-Roll and Image Backgrounds
+**Goal:** Automate video visuals to boost audience retention in the final render.
+**Implementation Steps:**
+- Create `modules/video/broll_fetcher.py`.
+- Give it a free stock media API key (like Pexels or Pixabay).
+- Have OpenAI extract 3-5 visual keywords from the generated script (e.g., "AI robot", "Hacker", "Money").
+- Auto-download short .mp4 clips or images.
+- Pass an array of `media_paths` to the Remotion renderer to display sequentially behind the text.
+
+## 4. Automated YouTube Upload Integration
+**Goal:** Complete zero-touch automation (from prompt to live video).
+**Implementation Steps:**
+- Create `modules/upload/youtube_api.py`.
+- Authenticate utilizing Google Cloud Console OAuth 2.0 (`client_secrets.json`).
+- Utilize the `google-api-python-client` library to initiate a resumable chunked upload for the `final_renders/*.mp4`.
+- Populate the upload JSON payload with the exact SEO Title, Description, and Tags outputted by the `seo_optimizer.py`.
+
+## 5. Automated Thumbnail Generation
+**Goal:** Dynamically generate high-CTR thumbnails before upload.
+**Implementation Steps:**
+- Add `utils/thumbnail_generator.py` using Python's `Pillow` (PIL) library.
+- Select a high-contrast background image (or utilize an image generation API).
+- Automatically overlay the "hook" text from the script using a bold TTF font (like Impact or Montserrat Black) in bright yellow or white to maximize click-through rates.
+- Save as `final_renders/thumbnail.jpg` and attach it during the automated YouTube API upload.
